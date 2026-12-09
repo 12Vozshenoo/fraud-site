@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI Fraud Detection System TechLine Bank — Random Forest скоринг кредитных транзакций, объяснимые алерты и PDF-отчёты." />
+  <meta name="theme-color" content="#140C0E" />
+  <title>AI Fraud Detection System — TechLine Bank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="bg-pattern" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"><span id="scroll-bar"></span></div>
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+  <div class="tx-field" id="tx-field" aria-hidden="true">
+    <span class="tx-scan"></span>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-nav" id="site-nav">
+    <a class="brand" href="#hero" aria-label="TechLine Bank — на главную">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 34 9v10c0 8.5-5.7 14.7-14 18-8.3-3.3-14-9.5-14-18V9L20 3Z" stroke="currentColor" stroke-width="1.5" />
+          <path d="M14 20.5 18 25l8-10" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">TECHLINE</span>
+        <span class="brand-sub">AI FRAUD DETECTION</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="Основная навигация">
+      <a href="#how">Как это работает</a>
+      <a href="#scan">Анализ</a>
+      <a href="#journal">Журнал</a>
+    </nav>
+
+    <div class="nav-status" id="model-pill" data-state="loading">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="model-pill-text">Проверка модели</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow reveal">
+            <span class="eyebrow-line"></span>
+            TECHLINE BANK // КОНТУР БЕЗОПАСНОСТИ
+          </p>
+          <h1 class="hero-title reveal" data-delay="60">
+            <span class="hero-title-top">AI FRAUD</span>
+            <span class="hero-title-accent">DETECTION</span>
+            <span class="hero-title-bottom">SYSTEM</span>
+          </h1>
+          <p class="hero-subtitle reveal" data-delay="120">
+            Нейросетевой контур контроля транзакций: Random Forest оценивает каждую операцию,
+            объясняет вердикт и отделяет мошенничество от шума — прежде чем деньги покинут счёт.
+          </p>
+
+          <div class="hero-actions reveal" data-delay="180">
+            <a class="btn btn-primary" href="#scan">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Загрузить CSV
+            </a>
+            <a class="btn btn-ghost" href="#how">Как это работает</a>
+          </div>
+
+          <div class="hero-chips reveal" data-delay="240">
+            <span class="chip"><i class="chip-dot"></i>Random Forest</span>
+            <span class="chip"><i class="chip-dot"></i>Балансировка классов</span>
+            <span class="chip"><i class="chip-dot"></i>Объяснимые алерты</span>
+            <span class="chip"><i class="chip-dot"></i>Пакетный скоринг CSV</span>
+          </div>
+
+          <div class="hero-footnote reveal" data-delay="300">
+            <span class="live-dot"></span>
+            <span>Порог решения настраивается в реальном времени</span>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal" data-delay="160" aria-label="Визуализация сканера транзакций">
+          <div class="radar-panel">
+            <div class="radar-header">
+              <span>РАДАР РИСКА</span>
+              <span class="radar-code">TL-07</span>
+            </div>
+            <div class="radar">
+              <div class="radar-ring ring-1"></div>
+              <div class="radar-ring ring-2"></div>
+              <div class="radar-ring ring-3"></div>
+              <div class="radar-sweep"></div>
+              <div class="radar-axis axis-x"></div>
+              <div class="radar-axis axis-y"></div>
+              <div class="radar-core">
+                <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                  <path d="M16 3 27 7.5v8c0 6.7-4.6 11.6-11 14.2C9.6 27.1 5 22.2 5 15.5v-8L16 3Z" stroke="currentColor" stroke-width="1.3" />
+                  <path d="M11.5 16.4 14.7 20l6.3-8" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+              </div>
+              <span class="radar-ping ping-1"></span>
+              <span class="radar-ping ping-2"></span>
+              <span class="radar-ping ping-3"></span>
+            </div>
+            <div class="radar-footer">
+              <span>СКАНИРОВАНИЕ</span>
+              <span class="radar-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+          </div>
+
+          <div class="float-card hero-card card-trees">
+            <span class="float-label">ЯДРО RF</span>
+            <strong id="hero-trees">100</strong>
+            <span class="float-note">деревьев в ансамбле</span>
+          </div>
+          <div class="float-card hero-card card-f1">
+            <span class="float-label">F1-МЕТРИКА</span>
+            <strong id="hero-f1">—</strong>
+            <span class="float-note">на тестовой выборке</span>
+          </div>
+          <div class="float-card hero-card card-recall">
+            <span class="float-label">ПОЛНОТА</span>
+            <strong id="hero-recall">—</strong>
+            <span class="float-note">обнаружение fraud</span>
+          </div>
+          <div class="float-card hero-card card-auc">
+            <span class="float-label">ROC AUC</span>
+            <strong id="hero-auc">—</strong>
+            <span class="float-note">качество ранжирования</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-scroll reveal" data-delay="360">
+        <span class="scroll-line"></span>
+        <span>прокрутите, чтобы начать</span>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <div class="ticker-group">
+          <span>СЛУЧАЙНЫЙ ЛЕС</span><i></i>
+          <span>БАЛАНСИРОВКА КЛАССОВ</span><i></i>
+          <span>ОБЪЯСНИМЫЕ АЛЕРТЫ</span><i></i>
+          <span>ПАКЕТНЫЙ СКОРИНГ CSV</span><i></i>
+          <span>PDF-ОТЧЁТЫ</span><i></i>
+        </div>
+        <div class="ticker-group">
+          <span>СЛУЧАЙНЫЙ ЛЕС</span><i></i>
+          <span>БАЛАНСИРОВКА КЛАССОВ</span><i></i>
+          <span>ОБЪЯСНИМЫЕ АЛЕРТЫ</span><i></i>
+          <span>ПАКЕТНЫЙ СКОРИНГ CSV</span><i></i>
+          <span>PDF-ОТЧЁТЫ</span><i></i>
+        </div>
+      </div>
+    </div>
+
+    <section class="section how" id="how">
+      <div class="section-head">
+        <p class="eyebrow reveal"><span class="eyebrow-line"></span>ПРОТОКОЛ РАБОТЫ</p>
+        <h2 class="section-title reveal" data-delay="60">Как это <span class="accent">работает</span></h2>
+        <p class="section-lead reveal" data-delay="120">
+          Три шага от сырого CSV до готового решения. Без ручного анализа тысяч строк —
+          только модель, метрики и объяснимый вердикт.
+        </p>
+      </div>
+
+      <div class="steps">
+        <article class="step-card tilt-card reveal" data-delay="60">
+          <div class="step-top">
+            <span class="step-number">01</span>
+            <span class="step-icon">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </div>
+          <h3>Загрузите CSV</h3>
+          <p>
+            Перетащите выгрузку транзакций с колонками Time, V1–V28, Amount. Class нужен
+            только для переобучения модели.
+          </p>
+          <span class="step-tag">ПАКЕТНЫЙ ВВОД</span>
+        </article>
+
+        <article class="step-card tilt-card reveal" data-delay="140">
+          <div class="step-top">
+            <span class="step-number">02</span>
+            <span class="step-icon">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.4" />
+                <path d="m15.5 15.5 4 4M8 11h6M11 8v6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+            </span>
+          </div>
+          <h3>Модель оценивает</h3>
+          <p>
+            Random Forest из 100 деревьев считает вероятность мошенничества для каждой
+            транзакции, а scaler приводит Time и Amount к единому масштабу.
+          </p>
+          <span class="step-tag">RANDOM FOREST</span>
+        </article>
+
+        <article class="step-card tilt-card reveal" data-delay="220">
+          <div class="step-top">
+            <span class="step-number">03</span>
+            <span class="step-icon">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 19V9m5 10V5m5 14v-7m5 7V3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+            </span>
+          </div>
+          <h3>Получите вердикт</h3>
+          <p>
+            Настройте порог, изучите топ-признаки, скачайте PDF-отчёт и CSV подозрительных
+            операций для отдела комплаенса.
+          </p>
+          <span class="step-tag">ОБЪЯСНИМЫЙ ИИ</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section scan" id="scan">
+      <div class="section-head compact">
+        <p class="eyebrow reveal"><span class="eyebrow-line"></span>ЗАЩИЩЁННЫЙ КОНТУР</p>
+        <h2 class="section-title reveal" data-delay="60">Сканер <span class="accent">транзакций</span></h2>
+        <p class="section-lead reveal" data-delay="120">
+          Файл не покидает сервер: он обрабатывается в памяти и не сохраняется на диск.
+          Максимальный размер — 50 МБ.
+        </p>
+      </div>
+
+      <div class="scan-grid">
+        <div class="drop-panel glass reveal" data-delay="80">
+          <div
+            class="dropzone"
+            id="dropzone"
+            role="button"
+            tabindex="0"
+            aria-controls="file-input"
+            aria-label="Загрузить CSV-файл транзакций"
+          >
+            <input type="file" id="file-input" accept=".csv,text/csv" hidden />
+            <div class="dropzone-glow" aria-hidden="true"></div>
+            <div class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <rect x="9" y="7" width="30" height="34" rx="3" stroke="currentColor" stroke-width="1.2" />
+                <path d="M17 5v6h14V5" stroke="currentColor" stroke-width="1.2" />
+                <path d="M24 33V19m0 0-6 6m6-6 6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M16 37h16" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <p class="drop-title">Перетащите CSV сюда</p>
+            <p class="drop-sub">или нажмите, чтобы выбрать файл</p>
+            <span class="drop-browse">Выбрать файл</span>
+            <div class="drop-meta">
+              <span>CSV</span>
+              <span class="meta-sep"></span>
+              <span>до 50 МБ</span>
+              <span class="meta-sep"></span>
+              <span>Time · V1–V28 · Amount</span>
+            </div>
+          </div>
+
+          <div class="upload-progress is-hidden" id="upload-progress" aria-live="polite">
+            <div class="upload-progress-head">
+              <span id="upload-status">Загрузка файла…</span>
+              <span id="upload-percent">0%</span>
+            </div>
+            <div class="progress-track"><span id="upload-bar"></span></div>
+          </div>
+
+          <div class="file-meta is-hidden" id="file-meta">
+            <span class="file-icon" aria-hidden="true">CSV</span>
+            <span class="file-name" id="file-name">—</span>
+            <span class="file-size" id="file-size">—</span>
+          </div>
+
+          <div class="drop-hint">
+            <span class="hint-icon" aria-hidden="true">i</span>
+            <p>
+              Демо-датасет для проверки: <code>data/synthetic_creditcard.csv</code>.
+              Для переобучения нужна колонка <code>Class</code> (0/1).
+            </p>
+          </div>
+        </div>
+
+        <aside class="model-panel glass reveal" data-delay="160">
+          <div class="panel-head">
+            <span class="panel-kicker">ТЕЛЕМЕТРИЯ МОДЕЛИ</span>
+            <span class="model-badge" id="model-badge" data-state="loading">ЗАГРУЗКА</span>
+          </div>
+          <h3 class="panel-title">Состояние модели</h3>
+          <p class="panel-sub" id="model-status-text">Проверяю загруженную модель…</p>
+
+          <div class="status-grid">
+            <div class="status-item">
+              <span>Precision</span>
+              <strong id="status-precision">—</strong>
+            </div>
+            <div class="status-item">
+              <span>Recall</span>
+              <strong id="status-recall">—</strong>
+            </div>
+            <div class="status-item">
+              <span>F1-score</span>
+              <strong id="status-f1">—</strong>
+            </div>
+            <div class="status-item">
+              <span>ROC AUC</span>
+              <strong id="status-auc">—</strong>
+            </div>
+          </div>
+
+          <dl class="model-facts">
+            <div><dt>Деревьев</dt><dd id="status-trees">—</dd></div>
+            <div><dt>Обучена</dt><dd id="status-trained">—</dd></div>
+            <div><dt>Датасет</dt><dd id="status-dataset">—</dd></div>
+          </dl>
+
+          <button class="btn btn-outline btn-full" id="retrain-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Переобучить модель
+          </button>
+          <input type="file" id="retrain-input" accept=".csv,text/csv" hidden />
+
+          <div class="train-status is-hidden" id="train-status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <div>
+              <strong id="train-status-title">Обучение модели…</strong>
+              <span id="train-status-note">Это может занять несколько минут</span>
+            </div>
+          </div>
+
+          <p class="panel-footnote">
+            Модель хранится в <code>models/</code>. Сервер использует её без повторного обучения.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section results is-hidden" id="results" aria-live="polite">
+      <div class="results-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span>РЕЗУЛЬТАТЫ СКАНИРОВАНИЯ</p>
+          <h2 class="section-title">Карта <span class="accent">риска</span></h2>
+        </div>
+        <div class="result-file">
+          <span class="result-file-label">ФАЙЛ</span>
+          <strong id="result-file">—</strong>
+          <span id="result-meta">—</span>
+        </div>
+      </div>
+
+      <div class="result-warnings is-hidden" id="result-warnings" role="status"></div>
+
+      <div class="metrics-grid">
+        <article class="metric-card glass tilt-card">
+          <span class="metric-label">Всего транзакций</span>
+          <strong class="metric-value" id="metric-total">0</strong>
+          <span class="metric-note" id="metric-total-note">строк обработано</span>
+        </article>
+        <article class="metric-card glass tilt-card">
+          <span class="metric-label">Доля мошенничества</span>
+          <strong class="metric-value accent" id="metric-share">0.00%</strong>
+          <span class="metric-note" id="metric-share-note">от общего объёма</span>
+        </article>
+        <article class="metric-card glass tilt-card">
+          <span class="metric-label">Обнаружено мошеннических</span>
+          <strong class="metric-value" id="metric-detected">0</strong>
+          <span class="metric-note" id="metric-detected-note">при текущем пороге</span>
+        </article>
+        <article class="metric-card glass tilt-card">
+          <span class="metric-label">Сумма под риском</span>
+          <strong class="metric-value danger" id="metric-risk">0 ₸</strong>
+          <span class="metric-note">потенциальные потери</span>
+        </article>
+      </div>
+
+      <div class="threshold-panel glass reveal">
+        <div class="threshold-copy">
+          <span class="panel-kicker">ПОРОГ РЕШЕНИЯ</span>
+          <h3>Порог решения</h3>
+          <p>Пересчёт выполняется мгновенно, без повторной загрузки файла.</p>
+        </div>
+        <div class="threshold-control">
+          <div class="threshold-value-wrap">
+            <span>Вероятность ≥</span>
+            <output id="threshold-value">50%</output>
+          </div>
+          <input
+            type="range"
+            id="threshold-slider"
+            min="0.05"
+            max="0.95"
+            step="0.01"
+            value="0.5"
+            aria-label="Порог решения"
+          />
+          <div class="threshold-scale" aria-hidden="true"><span>5%</span><span>50%</span><span>95%</span></div>
+          <p class="threshold-hint" id="threshold-hint">Сбалансированный режим: выше порог — меньше ложных тревог.</p>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <article class="chart-card glass reveal" data-delay="60">
+          <div class="card-head">
+            <div>
+              <span class="panel-kicker">РАСПРЕДЕЛЕНИЕ КЛАССОВ</span>
+              <h3>Норма / Мошенничество</h3>
+            </div>
+            <span class="card-index">01</span>
+          </div>
+          <div class="pie-wrap">
+            <canvas id="pie-chart" aria-label="Круговая диаграмма нормальных и мошеннических транзакций" role="img"></canvas>
+          </div>
+          <div class="pie-legend">
+            <span><i class="legend-dot normal"></i>Норма <strong id="pie-normal">0</strong></span>
+            <span><i class="legend-dot fraud"></i>Мошенничество <strong id="pie-fraud">0</strong></span>
+          </div>
+        </article>
+
+        <article class="chart-card glass reveal" data-delay="140">
+          <div class="card-head">
+            <div>
+              <span class="panel-kicker">КРУПНЕЙШИЕ ПОДОЗРИТЕЛЬНЫЕ СУММЫ</span>
+              <h3>Топ-10 крупных сумм</h3>
+            </div>
+            <span class="card-index">02</span>
+          </div>
+          <div class="bar-wrap">
+            <canvas id="bar-chart" aria-label="Столбчатая диаграмма топ-10 подозрительных сумм" role="img"></canvas>
+          </div>
+          <p class="chart-note" id="bar-note">Суммы транзакций, превысивших выбранный порог.</p>
+        </article>
+      </div>
+
+      <div class="analysis-grid">
+        <article class="table-card glass reveal" data-delay="60">
+          <div class="table-toolbar">
+            <div class="filters">
+              <label class="field field-sm">
+                <span>Сумма от</span>
+                <input type="number" id="filter-min" min="0" step="0.01" placeholder="0" inputmode="decimal" />
+              </label>
+              <label class="field field-sm">
+                <span>Сумма до</span>
+                <input type="number" id="filter-max" min="0" step="0.01" placeholder="∞" inputmode="decimal" />
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="only-fraud" />
+                <span class="switch-track" aria-hidden="true"><span></span></span>
+                <span class="switch-label">Только мошеннические</span>
+              </label>
+              <button class="text-btn" id="filters-reset" type="button">Сбросить</button>
+            </div>
+            <div class="table-count" id="visible-count">0 транзакций</div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th class="col-id">#</th>
+                  <th>
+                    <button class="sort-btn" data-sort="time" type="button">
+                      Время, с <span class="sort-arrow" aria-hidden="true">↕</span>
+                    </button>
+                  </th>
+                  <th>
+                    <button class="sort-btn" data-sort="amount" type="button">
+                      Сумма <span class="sort-arrow" aria-hidden="true">↕</span>
+                    </button>
+                  </th>
+                  <th>
+                    <button class="sort-btn" data-sort="probability" type="button">
+                      Вероятность <span class="sort-arrow" aria-hidden="true">↕</span>
+                    </button>
+                  </th>
+                  <th>Вердикт</th>
+                </tr>
+              </thead>
+              <tbody id="results-body"></tbody>
+            </table>
+          </div>
+
+          <div class="table-empty is-hidden" id="table-empty">
+            <span class="empty-mark">∅</span>
+            <p>Нет транзакций, удовлетворяющих фильтрам.</p>
+          </div>
+
+          <div class="table-pagination">
+            <span class="pagination-info" id="page-info">Стр. 1 из 1</span>
+            <div class="pagination-buttons">
+              <button class="icon-btn" id="page-prev" type="button" aria-label="Предыдущая страница">←</button>
+              <button class="icon-btn" id="page-next" type="button" aria-label="Следующая страница">→</button>
+            </div>
+          </div>
+
+          <p class="table-note is-hidden" id="table-note"></p>
+
+          <div class="table-actions">
+            <button class="btn btn-outline" id="pdf-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M7 3h7l4 4v14H7V3Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                <path d="M14 3v5h5M10 13h5M10 17h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+              </svg>
+              Скачать PDF
+            </button>
+            <button class="btn btn-outline" id="csv-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Скачать CSV подозрительных
+            </button>
+          </div>
+        </article>
+
+        <aside class="explain-card glass tilt-card reveal" data-delay="140">
+          <div class="card-head">
+            <div>
+              <span class="panel-kicker">ОБЪЯСНЕНИЕ АЛЕРТА</span>
+              <h3>Объяснение вердикта</h3>
+            </div>
+            <span class="card-index">03</span>
+          </div>
+
+          <div class="explain-empty" id="explanation-empty">
+            <span class="explain-symbol" aria-hidden="true">⌁</span>
+            <p>Выберите строку в таблице, чтобы увидеть, какие признаки повлияли на решение модели.</p>
+          </div>
+
+          <div class="explain-content is-hidden" id="explanation-content">
+            <div class="explain-verdict" id="explain-verdict">
+              <span class="verdict-label">ВЕРДИКТ</span>
+              <strong id="exp-verdict">—</strong>
+              <span id="exp-prob">—</span>
+            </div>
+
+            <dl class="explain-facts">
+              <div><dt>Транзакция</dt><dd id="exp-id">—</dd></div>
+              <div><dt>Время</dt><dd id="exp-time">—</dd></div>
+              <div><dt>Сумма</dt><dd id="exp-amount">—</dd></div>
+              <div><dt>Факт</dt><dd id="exp-actual">—</dd></div>
+            </dl>
+
+            <div class="explain-bars-head">
+              <span>Три самых влиятельных признака</span>
+              <span>ВКЛАД</span>
+            </div>
+            <div class="explain-bars" id="exp-bars"></div>
+
+            <p class="explain-note">
+              Вклад рассчитан как произведение веса признака и его z-отклонения от профиля
+              обучающей выборки.
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      <article class="business-panel glass reveal">
+        <div class="business-copy">
+          <span class="panel-kicker">ЭКОНОМИЧЕСКИЙ ЭФФЕКТ</span>
+          <h3>Экономический эффект</h3>
+          <p>
+            Оцените, сколько средств удалось сохранить с учётом стоимости ручной проверки
+            сработавших алертов.
+          </p>
+          <div class="business-inputs">
+            <label class="field">
+              <span>Стоимость проверки, ₸</span>
+              <input type="number" id="cost-per-review" min="0" step="10" value="250" />
+            </label>
+            <label class="field">
+              <span>Доля предотвращённых потерь, %</span>
+              <input type="number" id="recovery-rate" min="0" max="100" step="1" value="70" />
+            </label>
+          </div>
+        </div>
+
+        <div class="business-results">
+          <div class="business-row">
+            <span>Сумма под риском</span>
+            <strong id="business-risk">0 ₸</strong>
+          </div>
+          <div class="business-row">
+            <span>Удалось сохранить</span>
+            <strong class="green" id="saved-amount">0 ₸</strong>
+          </div>
+          <div class="business-row">
+            <span>Стоимость проверки</span>
+            <strong id="review-cost-total">0 ₸</strong>
+          </div>
+          <div class="business-total">
+            <span>Чистая экономия</span>
+            <strong id="net-saving">0 ₸</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section journal" id="journal">
+      <div class="section-head compact">
+        <p class="eyebrow reveal"><span class="eyebrow-line"></span>СИСТЕМНЫЙ ЖУРНАЛ</p>
+        <h2 class="section-title reveal" data-delay="60">Журнал <span class="accent">событий</span></h2>
+        <p class="section-lead reveal" data-delay="120">
+          Каждое действие — загрузка, скоринг, переобучение и экспорт — фиксируется в терминале.
+        </p>
+      </div>
+
+      <div class="terminal reveal" data-delay="80">
+        <div class="terminal-bar">
+          <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="terminal-title">techline@fraud-core: ~/secure-intelligence</span>
+          <button class="terminal-clear" id="terminal-clear" type="button">Очистить</button>
+        </div>
+        <div class="terminal-body" id="terminal-output" aria-live="polite"></div>
+        <div class="terminal-prompt" aria-hidden="true">
+          <span>fraud-core</span><span class="prompt-path">:~$</span><span class="prompt-cursor"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section night" id="night">
+      <div class="section-head compact">
+        <p class="eyebrow reveal"><span class="eyebrow-line"></span>НОЧНОЙ КОНТУР</p>
+        <h2 class="section-title reveal" data-delay="60">Ночной <span class="accent">контур</span></h2>
+        <p class="section-lead reveal" data-delay="120">
+          Круглосуточный мониторинг транзакций: пока город спит, контур безопасности продолжает работу.
+        </p>
+      </div>
+
+      <div class="night-stage reveal" data-delay="80" id="night-stage">
+        <div class="night-icons" aria-hidden="true">
+          <span class="night-icon icon-coin">
+            <svg viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="16" r="10.5" stroke="currentColor" stroke-width="1.2" />
+              <circle cx="16" cy="16" r="5.5" stroke="currentColor" stroke-width="1" opacity="0.7" />
+              <path d="M16 6v20M11 16h10" stroke="currentColor" stroke-width="0.9" opacity="0.55" />
+            </svg>
+          </span>
+          <span class="night-icon icon-banknote">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect x="3.5" y="9.5" width="25" height="14" rx="2" stroke="currentColor" stroke-width="1.2" />
+              <circle cx="16" cy="16.5" r="3.4" stroke="currentColor" stroke-width="1" />
+              <path d="M7 13.5h3M22 19.5h3" stroke="currentColor" stroke-width="1" opacity="0.7" />
+            </svg>
+          </span>
+          <span class="night-icon icon-chip">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect x="9.5" y="8.5" width="13" height="15" rx="2" stroke="currentColor" stroke-width="1.2" />
+              <path d="M13 8.5v15M19 8.5v15M9.5 13.5h13M9.5 18.5h13" stroke="currentColor" stroke-width="0.9" opacity="0.7" />
+            </svg>
+          </span>
+          <span class="night-icon icon-shield">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 4 26 8v8c0 6.2-4.2 10.6-10 13-5.8-2.4-10-6.8-10-13V8l10-4Z" stroke="currentColor" stroke-width="1.2" />
+              <path d="M11.5 16.5 14.6 20l6-8" stroke="currentColor" stroke-width="1.2" />
+            </svg>
+          </span>
+          <span class="night-icon icon-card">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect x="3.5" y="9" width="25" height="15" rx="2.5" stroke="currentColor" stroke-width="1.2" />
+              <path d="M3.5 14h25" stroke="currentColor" stroke-width="1.1" opacity="0.8" />
+              <rect x="7" y="18.5" width="6" height="2.2" rx="1" fill="currentColor" opacity="0.6" />
+            </svg>
+          </span>
+        </div>
+
+        <div class="city-beam" aria-hidden="true"></div>
+
+        <svg
+          class="city-svg"
+          id="city-svg"
+          viewBox="0 0 1200 280"
+          preserveAspectRatio="xMidYMax slice"
+          role="img"
+          aria-label="Силуэт ночного города Алматы с высокой башней и светящимися окнами"
+        ></svg>
+
+        <div class="city-road" id="city-road">
+          <div class="road-lane lane-right" id="lane-right" aria-label="Поток транзакций слева направо"></div>
+          <div class="road-lane lane-left" id="lane-left" aria-label="Поток транзакций справа налево"></div>
+        </div>
+      </div>
+
+      <div class="night-tooltip" id="night-tooltip" role="tooltip" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="brand-name">TECHLINE BANK</span>
+        <span class="brand-sub">AI FRAUD DETECTION SYSTEM</span>
+      </div>
+      <div class="footer-links">
+        <a href="#hero">Наверх</a>
+        <a href="#how">Как это работает</a>
+        <a href="#scan">Анализ</a>
+        <a href="#journal">Журнал</a>
+      </div>
+    </div>
+    <div class="footer-line" aria-hidden="true"></div>
+    <p class="footer-text">TECHLINE BANK // AI FRAUD DETECTION SYSTEM // АЛМАТЫ 2026</p>
+    <p class="footer-note">
+      Демонстрационная система. Вероятности рассчитаны моделью Random Forest и не являются
+      юридическим заключением.
+    </p>
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="/js/charts.js" defer></script>
+  <script src="/js/animations.js" defer></script>
+  <script src="/js/app.js" defer></script>
+</body>
+</html>
