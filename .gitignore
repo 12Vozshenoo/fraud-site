@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+models/*.json
+data/creditcard.csv
+data/*.csv
+!data/.gitkeep
+uploads/
+*.log
+.DS_Store
+coverage/
